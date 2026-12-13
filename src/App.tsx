@@ -1,0 +1,66 @@
+import React from 'react'
+import { AppProvider, useApp } from './store'
+import { RouterProvider, useRouter } from './router'
+import { Layout } from './components/Layout'
+import { ConfirmHost, Toaster } from './components/ui'
+import Dashboard from './pages/Dashboard'
+import Finance from './pages/Finance'
+import Tasks from './pages/Tasks'
+import Work from './pages/Work'
+import Bills from './pages/Bills'
+import Attendance from './pages/Attendance'
+import Fitness from './pages/Fitness'
+import Deen from './pages/Deen'
+import Goals from './pages/Goals'
+import CalendarPage from './pages/Calendar'
+import Settings from './pages/Settings'
+import Onboarding from './pages/Onboarding'
+
+function Routes() {
+  const { state, ready } = useApp()
+  const { route } = useRouter()
+
+  if (!ready) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-bg">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-[var(--accent)]" />
+      </div>
+    )
+  }
+
+  if (!state.settings.onboarded) return <Onboarding />
+
+  const page = (() => {
+    switch (route.path) {
+      case '/finance': return <Finance />
+      case '/tasks': return <Tasks />
+      case '/work': return <Work />
+      case '/bills': return <Bills />
+      case '/attendance': return <Attendance />
+      case '/fitness': return <Fitness />
+      case '/deen': return <Deen />
+      case '/goals': return <Goals />
+      case '/calendar': return <CalendarPage />
+      case '/settings': return <Settings />
+      default: return <Dashboard />
+    }
+  })()
+
+  return (
+    <Layout>
+      <div key={route.path} className="animate-fade-up">{page}</div>
+    </Layout>
+  )
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <RouterProvider>
+        <Routes />
+        <Toaster />
+        <ConfirmHost />
+      </RouterProvider>
+    </AppProvider>
+  )
+}
