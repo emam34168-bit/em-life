@@ -163,7 +163,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom lg:hidden">
+      <nav className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom lg:hidden">
         <div className="mx-auto flex max-w-xl items-stretch justify-between gap-1 px-2 pb-2 pt-2">
           {mobileNav.map(item => (
             <button key={item.path} onClick={() => navigate(item.path)}
