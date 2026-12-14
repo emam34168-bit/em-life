@@ -15,6 +15,7 @@ import Goals from './pages/Goals'
 import CalendarPage from './pages/Calendar'
 import Settings from './pages/Settings'
 import Onboarding from './pages/Onboarding'
+import { ChatTaskInboxProvider } from './components/ChatTaskInbox'
 
 function Routes() {
   const { state, ready } = useApp()
@@ -57,7 +58,7 @@ export default function App() {
   return (
     <AppProvider>
       <RouterProvider>
-        <Routes />
+        <ChatTaskInboxProvider><Routes /></ChatTaskInboxProvider>
         <Toaster />
         <ConfirmHost />
       </RouterProvider>
