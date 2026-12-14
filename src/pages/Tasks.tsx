@@ -11,6 +11,8 @@ import { Card, Chip, EmptyState, Field, Input, Modal, PageHead, Progress, Sectio
 import { Ring } from '../components/charts'
 import type { Priority, Task, TaskStatus } from '../types'
 
+type TaskDraft = { title: string; due?: string; category?: Task['category'] }
+
 const PRIORITY_TONE: Record<Priority, string> = { low: '#94A3B8', medium: '#F59E0B', high: '#EF4444' }
 
 export default function Tasks() {
@@ -19,13 +21,22 @@ export default function Tasks() {
   const today = useToday()
   const [view, setView] = useState<'list' | 'board' | 'calendar'>('list')
   const [filter, setFilter] = useState<'today' | 'upcoming' | 'overdue' | 'all' | 'done'>('today')
-  const [modal, setModal] = useState<{ open: boolean; edit?: Task; status?: TaskStatus }>({ open: false })
+  const [modal, setModal] = useState<{ open: boolean; edit?: Task; status?: TaskStatus; draft?: TaskDraft }>({ open: false })
   const [expanded, setExpanded] = useState<string | null>(null)
 
   useEffect(() => {
-    if (route.params.get('new') === 'task') { setModal({ open: true }); navigate('/tasks', { replace: true }) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route.params])
+    if (route.params.get('new') !== 'task') return
+    const title = (route.params.get('title') ?? '').trim().slice(0, 180)
+    const rawDue = route.params.get('due') ?? ''
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDue) ? new Date(rawDue + 'T00:00:00Z') : null
+    const due = date && Number.isFinite(+date) && date.toISOString().slice(0, 10) === rawDue ? rawDue : undefined
+    const rawCategory = route.params.get('category')
+    const category = rawCategory === 'work' || rawCategory === 'freelance' ? rawCategory : undefined
+    const existing = title && state.tasks.find(task => task.title === title && task.due === due)
+    if (existing) setModal({ open: true, edit: existing })
+    else setModal({ open: true, draft: title ? { title, due, category } : undefined })
+    navigate('/tasks', { replace: true })
+  }, [route.params, state.tasks, navigate])
 
   const buckets = taskBuckets(state, today)
   const score = productivityScore(state, today)
@@ -193,7 +204,7 @@ export default function Tasks() {
         <Pomodoro />
       </div>
 
-      <TaskModal open={modal.open} edit={modal.edit} initialStatus={modal.status} onClose={() => setModal({ open: false })} />
+      <TaskModal open={modal.open} edit={modal.edit} initialStatus={modal.status} draft={modal.draft} onClose={() => setModal({ open: false })} />
     </div>
   )
 }
@@ -340,7 +351,7 @@ function Pomodoro() {
   )
 }
 
-function TaskModal({ open, edit, initialStatus, onClose }: { open: boolean; edit?: Task; initialStatus?: TaskStatus; onClose: () => void }) {
+function TaskModal({ open, edit, initialStatus, draft, onClose }: { open: boolean; edit?: Task; initialStatus?: TaskStatus; draft?: TaskDraft; onClose: () => void }) {
   const { state, t, update, notify, ask } = useApp()
   const [title, setTitle] = useState('')
   const [notes, setNotes] = useState('')
@@ -355,17 +366,17 @@ function TaskModal({ open, edit, initialStatus, onClose }: { open: boolean; edit
 
   useEffect(() => {
     if (!open) return
-    setTitle(edit?.title || '')
+    setTitle(edit?.title ?? draft?.title ?? '')
     setNotes(edit?.notes || '')
-    setCategory(edit?.category || 'personal')
+    setCategory(edit?.category ?? draft?.category ?? 'personal')
     setPriority(edit?.priority || 'medium')
     setStatus(edit?.status || initialStatus || 'todo')
-    setDue(edit?.due || '')
+    setDue(edit?.due ?? draft?.due ?? '')
     setRecurring(edit?.recurring || 'none')
     setProjectId(edit?.projectId || '')
     setSubs(edit?.subtasks || [])
     setNewSub('')
-  }, [open, edit, initialStatus])
+  }, [open, edit, initialStatus, draft])
 
   const save = () => {
     if (!title.trim()) return

@@ -121,6 +121,7 @@ interface Ctx {
   ready: boolean
   update: Updater
   setState: (s: AppState) => void
+  flushLocalChanges: () => Promise<void>
   replaceAll: (s: AppState) => Promise<void>
   resetAll: () => Promise<void>
   t: (key: TKey, vars?: Record<string, string | number>) => string
@@ -238,10 +239,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     persister.current.save(fresh)
   }, [state.settings])
 
+  const flushLocalChanges = useCallback(() => persister.current.flushNow(), [])
   const value = useMemo<Ctx>(() => ({
-    state, ready, update, setState, replaceAll, resetAll, t, lang, dir, setLang, setTheme, money, catName,
+    state, ready, update, setState, flushLocalChanges, replaceAll, resetAll, t, lang, dir, setLang, setTheme, money, catName,
     toasts, notify, ask, askState, answerAsk,
-  }), [state, ready, update, setState, replaceAll, resetAll, t, lang, dir, setLang, setTheme, money, catName, toasts, notify, ask, askState, answerAsk])
+  }), [state, ready, update, setState, flushLocalChanges, replaceAll, resetAll, t, lang, dir, setLang, setTheme, money, catName, toasts, notify, ask, askState, answerAsk])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useApp } from '../store'
 
 export default function ReleaseNotice() {
-  const { lang } = useApp()
+  const { lang, flushLocalChanges } = useApp()
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const current = document.querySelector<HTMLMetaElement>('meta[name="em-life-release"]')?.content
@@ -37,7 +37,7 @@ export default function ReleaseNotice() {
   return (
     <div role="status" className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-[13px]">
       <span>{lang === 'ar' ? 'فيه تحديث جديد لـ EM Life' : 'An EM Life update is ready'}</span>
-      <button className="btn-ghost shrink-0" onClick={() => window.location.reload()}>
+      <button className="btn-ghost shrink-0" onClick={async () => { await flushLocalChanges(); window.location.reload() }}>
         {lang === 'ar' ? 'حدّث دلوقتي' : 'Update now'}
       </button>
     </div>

@@ -57,11 +57,14 @@ export const syncAdapter: SyncAdapter = new LocalAdapter()
 export function createPersister(adapter: SyncAdapter) {
   let timer: number | undefined
   let pending: AppState | null = null
-  const flush = async () => {
-    if (!pending) return
-    const snapshot = pending
-    pending = null
-    await adapter.push(snapshot)
+  let inFlight: Promise<void> = Promise.resolve()
+  const flush = () => {
+    if (pending) {
+      const snapshot = pending
+      pending = null
+      inFlight = inFlight.catch(() => {}).then(() => adapter.push(snapshot))
+    }
+    return inFlight
   }
   return {
     save(state: AppState) {
