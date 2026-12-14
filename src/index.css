@@ -134,3 +134,23 @@ input[type='number'] { -moz-appearance: textfield; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* Phone-first readability and touch targets */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1023px) {
+  html, body, #root { width: 100%; max-width: 100%; }
+  body { font-size: 15px; -webkit-text-size-adjust: 100%; }
+  main { min-width: 0; }
+  main > div { width: 100%; max-width: 560px !important; padding-inline: 12px !important; }
+  .dashboard-widgets { grid-template-columns: minmax(0, 1fr) !important; }
+  .dashboard-widgets > div { grid-column: 1 / -1 !important; min-width: 0; }
+  main [class*="text-[9px]"], main [class*="text-[10"], main [class*="text-[11"] { font-size: 12px; }
+  main [class*="text-[12"], main [class*="text-[13"] { font-size: 14px; }
+  .label { font-size: 12px; }
+  .h2 { font-size: 18px; }
+  .btn, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger { min-height: 44px; font-size: 14px; }
+  .input { font-size: 16px; min-height: 44px; }
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  .mobile-bottom-nav button { min-height: 52px; font-size: 12px; }
+  .mobile-bottom-nav button svg { width: 22px; height: 22px; }
+  .mobile-bottom-nav button span { max-width: 100%; }
+}
