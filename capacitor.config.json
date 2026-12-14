@@ -1,5 +1,9 @@
 {
   "appId": "com.emam.emlife",
   "appName": "EM Life",
-  "webDir": "dist"
+  "webDir": "dist",
+  "server": {
+    "url": "https://emam34168-bit.github.io/em-life/",
+    "cleartext": false
+  }
 }
