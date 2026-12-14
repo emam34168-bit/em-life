@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   Archive, Briefcase, CalendarClock, ChevronRight, ExternalLink, Link2, Mail, Palette,
-  Phone, Plus, Receipt, Trash2, TrendingUp, Users,
+  ListChecks, Phone, Plus, Receipt, Trash2, TrendingUp, Users,
 } from 'lucide-react'
 import { useApp, useToday } from '../store'
 import { useRouter } from '../router'
@@ -47,6 +47,7 @@ export default function Work() {
     <div>
       <PageHead title={t('work.title')} sub={t('work.sub')} action={
         <>
+          <button className="btn-ghost" onClick={() => navigate('/work/tasks')}><ListChecks size={15} />{lang === 'ar' ? 'مهام الشغل' : 'Work tasks'}</button>
           <button className="btn-ghost" onClick={() => setClientModal({ open: true })}><Plus size={15} />{t('work.addClient')}</button>
           <button className="btn-primary" onClick={() => setProjectModal({ open: true })}><Plus size={15} />{t('work.addProject')}</button>
         </>

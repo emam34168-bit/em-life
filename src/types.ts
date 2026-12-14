@@ -276,6 +276,7 @@ export interface PrayerSettings {
   salawatInterval: number
 }
 export interface Settings {
+  gymStreakDays?: ISODate[]
   chatInboxImported?: string[]
   name: string
   lang: Lang

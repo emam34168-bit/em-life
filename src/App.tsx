@@ -15,7 +15,17 @@ import Goals from './pages/Goals'
 import CalendarPage from './pages/Calendar'
 import Settings from './pages/Settings'
 import Onboarding from './pages/Onboarding'
+import GymStreak from './pages/GymStreak'
 import { ChatTaskInboxProvider } from './components/ChatTaskInbox'
+
+function LegacyTasksRedirect() {
+  const { route, navigate } = useRouter()
+  React.useEffect(() => {
+    const query = route.params.toString()
+    navigate(route.params.get('new') === 'task' ? '/work/tasks?' + query : '/gym', { replace: true })
+  }, [navigate, route.params])
+  return null
+}
 
 function Routes() {
   const { state, ready } = useApp()
@@ -34,7 +44,9 @@ function Routes() {
   const page = (() => {
     switch (route.path) {
       case '/finance': return <Finance />
-      case '/tasks': return <Tasks />
+      case '/tasks': return <LegacyTasksRedirect />
+      case '/gym': return <GymStreak />
+      case '/work/tasks': return <Tasks />
       case '/work': return <Work />
       case '/bills': return <Bills />
       case '/attendance': return <Attendance />

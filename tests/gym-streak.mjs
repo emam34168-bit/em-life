@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict'
+import { gymStreak, markGymToday } from '../src/lib/gymStreak.ts'
+let days = markGymToday([], '2026-12-31')
+days = markGymToday(days, '2026-12-31')
+assert.deepEqual(gymStreak(days, '2026-12-31'), { current: 1, longest: 1, total: 1, markedToday: true })
+days = markGymToday(days, '2027-01-01')
+days = markGymToday(days, '2027-01-02')
+assert.equal(gymStreak(days, '2027-01-02').current, 3)
+assert.equal(gymStreak(days, '2027-01-03').current, 3, 'today is not over')
+assert.equal(gymStreak(days, '2027-01-04').current, 0, 'a whole day was missed')
+days = markGymToday(days, '2027-01-04')
+assert.deepEqual(gymStreak(days, '2027-01-04'), { current: 1, longest: 3, total: 4, markedToday: true })
+assert.equal(markGymToday(days, '2027-02-30').length, 4)
+assert.equal(gymStreak([...days, '2027-01-25'], '2027-01-04').total, 4)
+assert.equal(gymStreak(['2024-02-28', '2024-02-29', '2024-03-01'], '2024-03-01').current, 3)
+console.log('PASS: 1–2–3, no double counting, reset after a missed day, longest, leap day')

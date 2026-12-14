@@ -16,7 +16,7 @@ export interface NavItem { path: string; key: Parameters<ReturnType<typeof useAp
 export const NAV: NavItem[] = [
   { path: '/', key: 'nav.dashboard', icon: <LayoutDashboard size={18} /> },
   { path: '/finance', key: 'nav.finance', icon: <Wallet size={18} /> },
-  { path: '/tasks', key: 'nav.tasks', icon: <ListChecks size={18} /> },
+  { path: '/gym', key: 'nav.gym', icon: <Dumbbell size={18} /> },
   { path: '/work', key: 'nav.work', icon: <Briefcase size={18} /> },
   { path: '/bills', key: 'nav.bills', icon: <CircleDollarSign size={18} /> },
   { path: '/attendance', key: 'nav.attendance', icon: <Clock3 size={18} /> },
@@ -101,7 +101,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const quickActions: { label: string; to: string; icon: React.ReactNode }[] = [
     { label: t('fin.addTx'), to: '/finance?new=tx', icon: <Wallet size={18} /> },
-    { label: t('tasks.add'), to: '/tasks?new=task', icon: <ListChecks size={18} /> },
+    { label: t('tasks.add'), to: '/work/tasks?new=task', icon: <ListChecks size={18} /> },
     { label: t('bills.add'), to: '/bills?new=bill', icon: <CircleDollarSign size={18} /> },
     { label: t('cal.addEvent'), to: '/calendar?new=event', icon: <CalendarDays size={18} /> },
     { label: t('work.addProject'), to: '/work?new=project', icon: <Briefcase size={18} /> },

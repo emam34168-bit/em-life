@@ -35,7 +35,7 @@ export default function Tasks() {
     const existing = title && state.tasks.find(task => task.title === title && task.due === due)
     if (existing) setModal({ open: true, edit: existing })
     else setModal({ open: true, draft: title ? { title, due, category } : undefined })
-    navigate('/tasks', { replace: true })
+    navigate('/work/tasks', { replace: true })
   }, [route.params, state.tasks, navigate])
 
   const buckets = taskBuckets(state, today)
@@ -86,7 +86,7 @@ export default function Tasks() {
 
   return (
     <div>
-      <PageHead title={t('tasks.title')} sub={t('tasks.sub')} action={
+      <PageHead title={lang === 'ar' ? 'مهام الشغل' : 'Work tasks'} sub={t('tasks.sub')} action={
         <button className="btn-primary" onClick={() => setModal({ open: true })}><Plus size={15} />{t('tasks.add')}</button>
       } />
 

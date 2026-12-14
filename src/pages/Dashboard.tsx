@@ -184,7 +184,7 @@ export default function Dashboard() {
       case 'tasks': return (
         <Card className="p-4 sm:p-5">
           <SectionHead title={t('dash.todayTasks')} sub={`${buckets.today.length} ${t('common.today').toLowerCase()} · ${buckets.overdue.length} ${t('common.overdue').toLowerCase()}`}
-            action={<button className="icon-btn" onClick={() => navigate('/tasks')} aria-label={t('tasks.add')}><ChevronRight size={16} className="rtl:rotate-180" /></button>} />
+            action={<button className="icon-btn" onClick={() => navigate('/work/tasks')} aria-label={t('tasks.add')}><ChevronRight size={16} className="rtl:rotate-180" /></button>} />
           {todayTasks.length === 0 ? <EmptyState title={t('dash.noTasks')} icon={<Sparkles size={18} />} /> : (
             <ul className="space-y-1">
               {todayTasks.map(task => (
@@ -424,7 +424,7 @@ export default function Dashboard() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-warn/25 bg-warn/[0.07] px-3.5 py-2.5">
           <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-warn" />
           <p className="text-[12px]">{dueAlerts[0].title} — <span className="muted">{dueAlerts[0].body}</span></p>
-          <button className="ms-auto shrink-0 whitespace-nowrap text-[11px] font-semibold text-warn" onClick={() => navigate(dueAlerts[0].kind === 'bill' ? '/bills' : dueAlerts[0].kind === 'budget' ? '/finance' : '/tasks')}>{t('common.viewAll')}</button>
+          <button className="ms-auto shrink-0 whitespace-nowrap text-[11px] font-semibold text-warn" onClick={() => navigate(dueAlerts[0].kind === 'bill' ? '/bills' : dueAlerts[0].kind === 'budget' ? '/finance' : '/work/tasks')}>{t('common.viewAll')}</button>
         </div>
       )}
 
