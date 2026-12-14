@@ -24,7 +24,7 @@ type NativeApp = {
 }
 const native = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { App?: NativeApp } } }).Capacitor
 if (native?.isNativePlatform?.()) {
-  const app = native.Plugins?.App
+  const app = native.Plugins?.App ?? (native as unknown as { registerPlugin?: (name: string) => NativeApp }).registerPlugin?.('App')
   app?.addListener('backButton', ({ canGoBack }) => {
     const hash = window.location.hash
     if (hash && hash !== '#/') {
