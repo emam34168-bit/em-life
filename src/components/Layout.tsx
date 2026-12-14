@@ -16,11 +16,12 @@ export interface NavItem { path: string; key: Parameters<ReturnType<typeof useAp
 export const NAV: NavItem[] = [
   { path: '/', key: 'nav.dashboard', icon: <LayoutDashboard size={18} /> },
   { path: '/finance', key: 'nav.finance', icon: <Wallet size={18} /> },
-  { path: '/gym', key: 'nav.gym', icon: <Dumbbell size={18} /> },
+  { path: '/tasks', key: 'nav.tasks', icon: <ListChecks size={18} /> },
   { path: '/work', key: 'nav.work', icon: <Briefcase size={18} /> },
   { path: '/bills', key: 'nav.bills', icon: <CircleDollarSign size={18} /> },
   { path: '/attendance', key: 'nav.attendance', icon: <Clock3 size={18} /> },
   { path: '/fitness', key: 'nav.fitness', icon: <Activity size={18} /> },
+  { path: '/gym', key: 'nav.gym', icon: <Dumbbell size={18} /> },
   { path: '/deen', key: 'nav.deen', icon: <Moon size={18} /> },
   { path: '/goals', key: 'nav.goals', icon: <Dumbbell size={18} /> },
   { path: '/calendar', key: 'nav.calendar', icon: <CalendarDays size={18} /> },

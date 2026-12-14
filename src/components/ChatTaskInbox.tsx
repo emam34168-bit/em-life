@@ -100,7 +100,7 @@ export function ChatTaskInboxSettings() {
           <button className="btn-ghost" onClick={async () => { await client.auth.signOut({ scope: 'local' }); setMessage('') }}>{l('خروج من استقبال المهام', 'Sign out of task inbox')}</button>
         </>
       ) : (
-        <form className="space-y-3" onSubmit={submit}>
+        <form className="space-y-3" data-em-update-block={pending || password.length > 0 ? "true" : undefined} onSubmit={submit}>
           <Field label={l('الإيميل', 'Email')}><Input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></Field>
           <Field label={l('كلمة السر', 'Password')}><Input type="password" required minLength={8} autoComplete={signUp ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} /></Field>
           <div className="flex flex-wrap gap-2">

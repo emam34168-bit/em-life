@@ -6,6 +6,7 @@ import {
 import { useApp, useToday } from '../store'
 import { useRouter } from '../router'
 import { productivityScore, taskBuckets } from '../lib/derive'
+import { setTaskStatus } from '../lib/taskDay'
 import { addDays, fmtDate, todayISO, uid, weekday, startOfWeek } from '../lib/dates'
 import { Card, Chip, EmptyState, Field, Input, Modal, PageHead, Progress, SectionHead, Segmented, Select, Textarea, cx } from '../components/ui'
 import { Ring } from '../components/charts'
@@ -20,7 +21,7 @@ export default function Tasks() {
   const { route, navigate } = useRouter()
   const today = useToday()
   const [view, setView] = useState<'list' | 'board' | 'calendar'>('list')
-  const [filter, setFilter] = useState<'today' | 'upcoming' | 'overdue' | 'all' | 'done'>('today')
+  const [filter, setFilter] = useState<'today' | 'upcoming' | 'overdue' | 'all' | 'done'>(route.params.get('view') === 'all' ? 'all' : 'today')
   const [modal, setModal] = useState<{ open: boolean; edit?: Task; status?: TaskStatus; draft?: TaskDraft }>({ open: false })
   const [expanded, setExpanded] = useState<string | null>(null)
 
@@ -52,19 +53,7 @@ export default function Tasks() {
     }
   }, [state.tasks, filter, buckets])
 
-  const setStatus = (id: string, status: TaskStatus) => update(d => {
-    const task = d.tasks.find(x => x.id === id)
-    if (!task) return
-    task.status = status
-    task.completedAt = status === 'done' ? new Date().toISOString() : undefined
-    if (status === 'done' && task.recurring !== 'none' && task.due) {
-      const next = new Date(task.due + 'T00:00:00')
-      if (task.recurring === 'daily') next.setDate(next.getDate() + 1)
-      if (task.recurring === 'weekly') next.setDate(next.getDate() + 7)
-      if (task.recurring === 'monthly') next.setMonth(next.getMonth() + 1)
-      d.tasks.push({ ...task, id: uid(), status: 'todo', completedAt: undefined, due: next.toISOString().slice(0, 10), subtasks: task.subtasks.map(s => ({ ...s, done: false })) })
-    }
-  })
+  const setStatus = (id: string, status: TaskStatus) => update(d => { setTaskStatus(d.tasks, id, status) })
 
   const removeTask = async (id: string) => {
     if (await ask(t('tasks.deleteTask'))) {
@@ -328,7 +317,7 @@ function Pomodoro() {
   const secs = seconds % 60
 
   return (
-    <Card className="p-4 sm:p-5">
+    <Card data-em-update-block={running ? "true" : undefined} className="p-4 sm:p-5">
       <SectionHead title={t('tasks.pomodoro')} sub={`${focus.sessions} ${t('tasks.sessions')}`} />
       <div className="flex flex-col items-center py-2">
         <div className="relative">

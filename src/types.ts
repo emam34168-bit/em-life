@@ -70,6 +70,8 @@ export interface Task {
   category: 'personal' | 'work' | 'freelance'
   priority: Priority
   status: TaskStatus
+  statusBeforeDone?: 'todo' | 'doing'
+  recursFrom?: ID
   due?: ISODate
   time?: string
   projectId?: ID

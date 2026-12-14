@@ -16,6 +16,7 @@ import CalendarPage from './pages/Calendar'
 import Settings from './pages/Settings'
 import Onboarding from './pages/Onboarding'
 import GymStreak from './pages/GymStreak'
+import DailyTasks from './pages/DailyTasks'
 import { ChatTaskInboxProvider } from './components/ChatTaskInbox'
 
 function LegacyTasksRedirect() {
@@ -44,7 +45,7 @@ function Routes() {
   const page = (() => {
     switch (route.path) {
       case '/finance': return <Finance />
-      case '/tasks': return <LegacyTasksRedirect />
+      case '/tasks': return route.params.get('new') === 'task' ? <LegacyTasksRedirect /> : <DailyTasks />
       case '/gym': return <GymStreak />
       case '/work/tasks': return <Tasks />
       case '/work': return <Work />

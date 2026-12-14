@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import { build } from 'esbuild'
+const output = await build({ entryPoints: ['src/lib/taskDay.ts'], bundle: true, format: 'esm', write: false })
+const { tasksForDate, setTaskStatus } = await import('data:text/javascript;base64,' + Buffer.from(output.outputFiles[0].text).toString('base64'))
+const now = new Date('2026-12-14T21:00:00Z')
+const tasks = Array.from({length:5}, (_,i) => ({id:String(i),due:'2026-12-14',status:'todo',order:i,recurring:'none',subtasks:[],createdAt:now.toISOString()}))
+tasks.push({...tasks[0],id:'overdue',due:'2026-12-13'})
+for (const id of ['0','1','2']) setTaskStatus(tasks,id,'done',now)
+let selected=tasksForDate(tasks,'2026-12-14')
+assert.equal(selected.length,5)
+assert.equal(selected.filter(x=>x.status==='done').length,3)
+setTaskStatus(tasks,'1','todo',now)
+assert.equal(tasksForDate(tasks,'2026-12-14').filter(x=>x.status==='done').length,2)
+const repeating={...tasks[0],id:'repeat',status:'doing',recurring:'daily'}
+tasks.push(repeating)
+setTaskStatus(tasks,'repeat','done',now)
+assert.equal(repeating.statusBeforeDone,'doing')
+setTaskStatus(tasks,'repeat','doing',now)
+setTaskStatus(tasks,'repeat','done',now)
+assert.equal(tasks.filter(x=>x.recursFrom==='repeat').length,1)
+console.log('PASS: today 3 of 5, undo, overdue excluded, recurrence is not duplicated')
