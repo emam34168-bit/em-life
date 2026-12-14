@@ -75,7 +75,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const greetingKey = hour < 5 ? 'dash.greeting.night' : hour < 12 ? 'dash.greeting.morning' : hour < 17 ? 'dash.greeting.afternoon' : hour < 22 ? 'dash.greeting.evening' : 'dash.greeting.night'
   const name = state.settings.name
 
-  const mobileNav = NAV.slice(0, 4)
+  const mobileNav = [NAV[0], NAV[1], NAV[2], NAV[9]]
 
   const quickActions: { label: string; to: string; icon: React.ReactNode }[] = [
     { label: t('fin.addTx'), to: '/finance?new=tx', icon: <Wallet size={18} /> },
@@ -96,7 +96,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <Logo />
           <div className="min-w-0">
             <p className="truncate text-[14px] font-bold leading-tight">{t('app.name')}</p>
-            <p className="truncate text-[10.5px] muted">{name || t('app.tagline')}</p>
+            <p className="truncate text-[12px] muted">{name || t('app.tagline')}</p>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto">
@@ -120,10 +120,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3 px-4 py-3">
           <Logo size={32} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-bold leading-tight">
+            <p className="truncate text-[15px] font-bold leading-tight">
               {t(greetingKey)}{name ? `, ${name}` : ''}
             </p>
-            <p className="truncate text-[10.5px] muted">{fmtDateFull(today, lang)} · {hijriLabel(today, lang, state.settings.hijriOffset)}</p>
+            <p className="truncate text-[12px] muted">{fmtDateFull(today, lang)} · {hijriLabel(today, lang, state.settings.hijriOffset)}</p>
           </div>
           <button className="icon-btn relative" onClick={() => setAlertsOpen(true)} aria-label={t('alert.title')}>
             <Bell size={18} />
@@ -136,7 +136,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="lg:ps-[244px]">
-        <div className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-4 sm:px-6 lg:pb-10 lg:pt-7">
+        <div className="mx-auto w-full max-w-[900px] min-w-0 px-4 pb-28 pt-4 sm:px-6 lg:pb-10 lg:pt-7">
           {/* desktop top strip */}
           <div className="mb-4 hidden items-center justify-between gap-4 lg:flex">
             <div className="flex items-center gap-2 text-[12px] muted">
@@ -164,17 +164,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* mobile bottom nav */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom lg:hidden">
-        <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 pb-1 pt-1.5">
+        <div className="mx-auto flex max-w-xl items-stretch justify-between gap-1 px-2 pb-2 pt-2">
           {mobileNav.map(item => (
             <button key={item.path} onClick={() => navigate(item.path)}
-              className={cx('flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium transition-colors',
-                isActive(item.path) ? 'text-accent' : 'text-muted')}>
+              className={cx('flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-colors',
+                isActive(item.path) ? 'bg-accentSoft text-accent' : 'text-muted')}>
               {item.icon}
               <span className="truncate">{t(item.key)}</span>
             </button>
           ))}
-          <button onClick={() => setMoreOpen(true)} className={cx('flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium',
-            ['/work', '/bills', '/attendance', '/fitness', '/goals', '/calendar', '/settings'].some(isActive) ? 'text-accent' : 'text-muted')}>
+          <button onClick={() => setMoreOpen(true)} className={cx('flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold',
+            ['/work', '/bills', '/attendance', '/fitness', '/deen', '/goals', '/settings'].some(isActive) ? 'text-accent' : 'text-muted')}>
             <MoreHorizontal size={18} />
             <span>{t('nav.more')}</span>
           </button>
@@ -189,7 +189,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* more sheet */}
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title={t('nav.more')}>
         <div className="grid grid-cols-2 gap-2">
-          {NAV.slice(4).concat([{ path: '/settings', key: 'nav.settings', icon: <Settings size={18} /> }]).map(item => (
+          {NAV.filter(item => !mobileNav.includes(item)).concat([{ path: '/settings', key: 'nav.settings', icon: <Settings size={18} /> }]).map(item => (
             <button key={item.path} onClick={() => { setMoreOpen(false); navigate(item.path) }}
               className="flex items-center gap-2.5 rounded-xl border border-line bg-surface2/50 px-3 py-3 text-[13px] font-medium">
               <span className="text-accent">{item.icon}</span>{t(item.key)}
