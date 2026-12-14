@@ -5,6 +5,7 @@ import { useApp, useToday } from '../store'
 import { todayISO, uid } from '../lib/dates'
 import { setTaskStatus, tasksForDate } from '../lib/taskDay'
 import type { Task } from '../types'
+import TaskArchive from '../components/TaskArchive'
 import { Card, Field, Input, Modal, PageHead, Select, cx } from '../components/ui'
 
 export default function DailyTasks() {
@@ -64,6 +65,7 @@ export default function DailyTasks() {
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-ghost" onClick={() => navigate('/work/tasks?view=all')}><CalendarDays size={16} />{l('كل المهام', 'All tasks')}</button>
         <button type="button" className="btn-ghost" onClick={() => navigate('/gym')}><Dumbbell size={16} />{l('ستريك الجيم', 'Gym streak')}</button>
+        <TaskArchive />
       </div>
       <Modal open={open} onClose={() => setOpen(false)} title={l('مهمة النهارده', 'Task for today')}
         footer={<button type="submit" form="em-daily-task-form" className="btn-primary" disabled={!title.trim()}>{l('حفظ', 'Save')}</button>}>

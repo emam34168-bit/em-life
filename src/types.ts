@@ -70,6 +70,7 @@ export interface Task {
   category: 'personal' | 'work' | 'freelance'
   priority: Priority
   status: TaskStatus
+  archivedAt?: ISODateTime
   statusBeforeDone?: 'todo' | 'doing'
   recursFrom?: ID
   due?: ISODate
@@ -280,6 +281,7 @@ export interface PrayerSettings {
 export interface Settings {
   gymStreakDays?: ISODate[]
   chatInboxImported?: string[]
+  taskArchiveActionsApplied?: string[]
   name: string
   lang: Lang
   theme: Theme

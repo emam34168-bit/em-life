@@ -43,7 +43,7 @@ export default function Tasks() {
   const score = productivityScore(state, today)
 
   const visible = useMemo(() => {
-    const all = [...state.tasks].sort((a, b) => a.order - b.order)
+    const all = state.tasks.filter(task => !task.archivedAt).sort((a, b) => a.order - b.order)
     switch (filter) {
       case 'today': return [...buckets.overdue, ...buckets.today]
       case 'upcoming': return buckets.upcoming
@@ -70,7 +70,7 @@ export default function Tasks() {
 
   const counts = {
     today: buckets.today.length, upcoming: buckets.upcoming.length, overdue: buckets.overdue.length,
-    all: state.tasks.length, done: buckets.done.length,
+    all: state.tasks.filter(task => !task.archivedAt).length, done: buckets.done.length,
   }
 
   return (
@@ -187,7 +187,7 @@ export default function Tasks() {
           )}
 
           {view === 'board' && <Board tasks={visible} onMove={setStatus} onEdit={(task) => setModal({ open: true, edit: task })} onAdd={(status) => setModal({ open: true, status })} />}
-          {view === 'calendar' && <TaskCalendar tasks={state.tasks} today={today} onEdit={(task) => setModal({ open: true, edit: task })} />}
+          {view === 'calendar' && <TaskCalendar tasks={state.tasks.filter(task => !task.archivedAt)} today={today} onEdit={(task) => setModal({ open: true, edit: task })} />}
         </div>
 
         <Pomodoro />

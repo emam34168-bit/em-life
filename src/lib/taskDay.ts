@@ -3,6 +3,7 @@ import { addDays, addMonths, todayISO, uid } from './dates'
 
 export function tasksForDate(tasks: Task[], date: string) {
   return tasks.filter(task => {
+    if (task.archivedAt) return false
     if (task.due) return task.due === date
     const created = new Date(task.createdAt)
     return Number.isFinite(+created) && todayISO(created) === date

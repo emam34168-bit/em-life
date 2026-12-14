@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import type { Session } from '@supabase/supabase-js'
 import { cloudInbox } from '../lib/cloudInboxClient'
 import { mergeChatTasks, type CloudTask } from '../lib/chatInbox'
+import { archiveActionPlan, archiveOtherTasks, type TaskArchiveAction } from '../lib/taskArchive'
 import { useApp } from '../store'
 import { Card, Field, Input, SectionHead } from './ui'
 
@@ -35,15 +36,33 @@ export function ChatTaskInboxProvider({ children }: { children: React.ReactNode 
       if (!navigator.onLine) { setStatus('paused'); return }
       running = true
       try {
-        const { data, error } = await client.from('em_chat_task_inbox')
-          .select('id,title,due,category,created_at')
-          .order('created_at', { ascending: false }).order('id', { ascending: false })
-          .limit(100).abortSignal(abort.signal)
+        const [inbox, archive] = await Promise.all([
+          client.from('em_chat_task_inbox').select('id,title,due,category,created_at')
+            .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(100).abortSignal(abort.signal),
+          client.from('em_task_archive_actions').select('id,keep_title,keep_due,keep_category,created_at')
+            .order('created_at', { ascending: false }).limit(50).abortSignal(abort.signal),
+        ])
+        const { data, error } = inbox
         if (stopped) return
         if (error || !data) { setStatus('paused'); return }
         const seen = new Set(snapshot.current.settings.chatInboxImported ?? [])
         const rows = (data as CloudTask[]).reverse().filter(row => !seen.has('chat:' + row.id))
-        if (rows.length) update(draft => mergeChatTasks(draft, rows))
+        const previous = new Set(snapshot.current.settings.taskArchiveActionsApplied ?? [])
+        const commands = ((archive.data ?? []) as TaskArchiveAction[]).reverse()
+          .filter(command => !previous.has(command.id) &&
+            (rows.length || archiveActionPlan(snapshot.current.tasks, command)))
+        if (rows.length || commands.length) update(draft => {
+          if (rows.length) mergeChatTasks(draft, rows)
+          const applied = new Set(draft.settings.taskArchiveActionsApplied ?? [])
+          for (const command of commands) {
+            if (applied.has(command.id)) continue
+            const plan = archiveActionPlan(draft.tasks, command)
+            if (!plan) continue
+            archiveOtherTasks(draft.tasks, plan.keepId, plan.shownIds, command.created_at)
+            applied.add(command.id)
+          }
+          if (commands.length) draft.settings.taskArchiveActionsApplied = [...applied]
+        })
         setStatus('synced')
       } catch { if (!stopped) setStatus('paused') }
       finally { running = false }

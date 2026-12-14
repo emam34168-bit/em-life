@@ -50,7 +50,7 @@ export default function Dashboard() {
   const cd = splitCountdown(prayer.next.msLeft)
   const todayTasks = [...buckets.today, ...buckets.overdue].slice(0, 6)
   const upcomingDeadlines = [
-    ...state.tasks.filter(x => x.due && x.due > today && x.status !== 'done').map(x => ({ id: x.id, title: x.title, date: x.due!, kind: 'task' as const })),
+    ...state.tasks.filter(x => !x.archivedAt && x.due && x.due > today && x.status !== 'done').map(x => ({ id: x.id, title: x.title, date: x.due!, kind: 'task' as const })),
     ...state.projects.filter(p => p.deadline && p.deadline > today && !p.archived).map(p => ({ id: p.id, title: p.name, date: p.deadline!, kind: 'project' as const })),
   ].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 5)
   const dueAlerts = alerts(state, today, lang)

@@ -226,13 +226,13 @@ export const outstandingTotal = (state: AppState) =>
 
 /* ---------------- tasks ---------------- */
 export function taskBuckets(state: AppState, today = todayISO()) {
-  const open = state.tasks.filter(t => t.status !== 'done')
+  const open = state.tasks.filter(t => !t.archivedAt && t.status !== 'done')
   return {
     today: open.filter(t => t.due === today),
     overdue: open.filter(t => t.due && t.due < today),
     upcoming: open.filter(t => t.due && t.due > today).sort((a, b) => (a.due! < b.due! ? -1 : 1)),
     noDate: open.filter(t => !t.due),
-    done: state.tasks.filter(t => t.status === 'done'),
+    done: state.tasks.filter(t => !t.archivedAt && t.status === 'done'),
   }
 }
 
@@ -240,9 +240,9 @@ export const taskProgress = (t: Task) =>
   t.subtasks.length ? t.subtasks.filter(s => s.done).length / t.subtasks.length : (t.status === 'done' ? 1 : 0)
 
 export function productivityScore(state: AppState, today = todayISO()) {
-  const doneToday = state.tasks.filter(t => t.completedAt?.slice(0, 10) === today).length
-  const dueToday = state.tasks.filter(t => t.due === today).length
-  const taskDenom = Math.max(1, doneToday + state.tasks.filter(t => t.due === today && t.status !== 'done').length)
+  const doneToday = state.tasks.filter(t => !t.archivedAt && t.completedAt?.slice(0, 10) === today).length
+  const dueToday = state.tasks.filter(t => !t.archivedAt && t.due === today).length
+  const taskDenom = Math.max(1, doneToday + state.tasks.filter(t => !t.archivedAt && t.due === today && t.status !== 'done').length)
   const tasksScore = Math.min(1, doneToday / taskDenom)
   const habitDenom = Math.max(1, state.habits.length)
   const habitScore = Math.min(1, state.habits.filter(h => (h.days[today] || 0) > 0).length / habitDenom)
@@ -329,7 +329,7 @@ export function alerts(state: AppState, today = todayISO(), lang: 'en' | 'ar' = 
         : (lang === 'ar' ? `باقي ${days} أيام` : `Due in ${days} days`),
     })
   }
-  const overdue = state.tasks.filter(t => t.status !== 'done' && t.due && t.due < today)
+  const overdue = state.tasks.filter(t => !t.archivedAt && t.status !== 'done' && t.due && t.due < today)
   if (overdue.length) {
     out.push({
       id: 'tasks-overdue', kind: 'task', tone: 'danger',
@@ -473,7 +473,7 @@ export function calendarItems(
 ): CalItem[] {
   const items: CalItem[] = []
   const push = (i: CalItem) => { if (i.date >= from && i.date <= to) items.push(i) }
-  if (sources.task) for (const t of state.tasks) if (t.due) push({ id: 't' + t.id, date: t.due, time: t.time, title: t.title, kind: 'task', meta: t.status })
+  if (sources.task) for (const t of state.tasks) if (!t.archivedAt && t.due) push({ id: 't' + t.id, date: t.due, time: t.time, title: t.title, kind: 'task', meta: t.status })
   if (sources.project) for (const p of state.projects) if (p.deadline && !p.archived) push({ id: 'p' + p.id, date: p.deadline, title: p.name, kind: 'project', meta: p.status })
   if (sources.bill) for (const b of state.bills) if (b.active) push({ id: 'b' + b.id, date: b.dueDate, title: b.name, kind: 'bill', meta: String(b.amount) })
   if (sources.leave) for (const l of state.leaves) {
