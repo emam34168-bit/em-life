@@ -428,7 +428,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
+      <div className="dashboard-widgets grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
         {widgets.map(w => (
           <div key={w.id} className={w.size === 'full' ? 'col-span-2 lg:col-span-6' : 'col-span-2 sm:col-span-1 lg:col-span-3'}>
             {widget(w.id)}
