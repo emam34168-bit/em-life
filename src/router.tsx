@@ -13,13 +13,14 @@ function parse(): Route {
 export function RouterProvider({ children }: { children: React.ReactNode }) {
   const [route, setRoute] = useState<Route>(parse)
   useEffect(() => {
-    const onHash = () => setRoute(parse())
+    const onHash = () => { setRoute(parse()); window.scrollTo({ top: 0 }) }
     window.addEventListener('hashchange', onHash)
-    if (!window.location.hash) window.location.hash = '#/'
+    if (!window.location.hash) window.history.replaceState(window.history.state, '', '#/')
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
   const navigate = useCallback((to: string, opts?: { replace?: boolean }) => {
     const target = '#' + (to.startsWith('/') ? to : '/' + to)
+    if (window.location.hash === target) { window.scrollTo({ top: 0 }); return }
     if (opts?.replace) window.location.replace(target)
     else window.location.hash = target
     setRoute(parse())

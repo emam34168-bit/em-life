@@ -1,52 +1,48 @@
-/* EM Life service worker — offline-first shell.
-   Works at a domain root and under a sub-path (GitHub Pages project sites):
-   every URL is resolved against the scope this file was served from. */
-const CACHE = 'em-life-v2'
-const SCOPE = self.registration.scope
-const abs = (path) => new URL(path, SCOPE).href
-const CORE = [abs('./'), abs('index.html'), abs('manifest.webmanifest')]
+/* Release manifest is injected from the actual build output. */
+const release = self.EM_LIFE_RELEASE
+const scope = new URL(self.registration.scope)
+const urlFor = path => new URL(path, scope).href
+const prefix = 'em-life-shell:' + scope.pathname + ':'
+const cacheName = prefix + release.id
+const files = new Set(release.files.map(urlFor))
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(CORE))
-      .then(() => self.skipWaiting()),
-  )
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName)
+    await cache.addAll([...files].map(url => new Request(url, { cache: 'reload' })))
+    await self.skipWaiting()
+  })())
 })
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  )
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const old = (await caches.keys()).filter(name =>
+      (name.startsWith(prefix) && name !== cacheName) ||
+      (scope.pathname === '/em-life/' && name === 'em-life-v2'))
+    await Promise.all(old.map(name => caches.delete(name)))
+    await self.clients.claim()
+  })())
 })
 
-self.addEventListener('fetch', (event) => {
-  const { request } = event
+self.addEventListener('fetch', event => {
+  const request = event.request
   if (request.method !== 'GET') return
   const url = new URL(request.url)
-  if (url.origin !== self.location.origin) return
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() =>
-        caches.match(abs('index.html')).then((r) => r || caches.match(abs('./')))),
-    )
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return
+  if (url.href === urlFor('version.json')) return
+  if (request.mode === 'navigate' && [scope.pathname, new URL('index.html', scope).pathname].includes(url.pathname)) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, { cache: 'no-cache' })
+        if (response.ok) return response
+      } catch { /* use the complete last installed release */ }
+      return (await (await caches.open(cacheName)).match(urlFor('index.html'))) || Response.error()
+    })())
     return
   }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached
-      return fetch(request).then((response) => {
-        const cacheable = /\/(assets|fonts|icons)\//.test(url.pathname)
-        if (response.ok && cacheable) {
-          const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put(request, copy))
-        }
-        return response
-      }).catch(() => cached)
-    }),
-  )
+  if (!files.has(url.href)) return
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName)
+    return (await cache.match(request)) || fetch(request)
+  })())
 })

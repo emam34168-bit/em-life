@@ -48,7 +48,7 @@ function Routes() {
 
   return (
     <Layout>
-      <div key={route.path} className="animate-fade-up">{page}</div>
+      {page}
     </Layout>
   )
 }

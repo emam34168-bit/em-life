@@ -6,9 +6,10 @@
   "description": "EM Life — personal life management PWA",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prepare-release.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "test:release": "npm run build && node tests/release-worker.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.454.0",

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import {
   Activity, Bell, CalendarDays, ChevronRight, CircleDollarSign, ClipboardList, Dumbbell, LayoutDashboard,
-  ListChecks, Moon, MoreHorizontal, Plus, Settings, Sun, Wallet, Briefcase, Clock3, Sparkles, X, Zap,
+  House, ListChecks, Moon, MoreHorizontal, Plus, Settings, Sun, Wallet, Briefcase, Clock3, Sparkles, X, Zap,
 } from 'lucide-react'
 import { useApp, useNow, useToday } from '../store'
 import { useRouter } from '../router'
@@ -9,6 +9,7 @@ import { alerts, prayerInfo, prayerNameKey } from '../lib/derive'
 import { fmtDateFull, fmtClock, nowInTz, todayISO } from '../lib/dates'
 import { hijriLabel } from '../lib/hijri'
 import { cx, Modal } from './ui'
+import ReleaseNotice from './ReleaseNotice'
 
 export interface NavItem { path: string; key: Parameters<ReturnType<typeof useApp>['t']>[0]; icon: React.ReactNode }
 
@@ -61,7 +62,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { route, navigate } = useRouter()
   const today = useToday()
   const now = useNow(30000)
-  const [moreOpen, setMoreOpen] = useState(false)
   const [quickOpen, setQuickOpen] = useState(false)
   const [alertsOpen, setAlertsOpen] = useState(false)
 
@@ -75,7 +75,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const greetingKey = hour < 5 ? 'dash.greeting.night' : hour < 12 ? 'dash.greeting.morning' : hour < 17 ? 'dash.greeting.afternoon' : hour < 22 ? 'dash.greeting.evening' : 'dash.greeting.night'
   const name = state.settings.name
 
-  const mobileNav = [NAV[0], NAV[1], NAV[2], NAV[9]]
+  const more: NavItem = { path: '/more', key: 'nav.more', icon: <MoreHorizontal /> }
+  const mobileNav = [{ ...NAV[0], icon: <House /> }, NAV[1], NAV[2], NAV[3], more]
+  const secondary = NAV.filter(item => !mobileNav.some(tab => tab.path === item.path))
+    .concat([{ path: '/settings', key: 'nav.settings', icon: <Settings size={18} /> }])
+  const activeTab = (item: NavItem) => isActive(item.path) ||
+    (item.path === more.path && secondary.some(section => isActive(section.path)))
+  const mobileMain = route.path === '/more' ? (
+    <>
+      <h1 className="mb-4 text-[25px] font-extrabold">{t('nav.more')}</h1>
+      <div className="grid grid-cols-2 gap-2">
+        {secondary.map(item => (
+          <button key={item.path} onClick={() => navigate(item.path)}
+            className="flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-3 text-start text-[13px] font-medium">
+            <span className="shrink-0 text-accent">{item.icon}</span><span>{t(item.key)}</span>
+            <ChevronRight size={14} className="ms-auto shrink-0 muted rtl:rotate-180" />
+          </button>
+        ))}
+      </div>
+      <button className="btn-ghost mt-4" onClick={() => setTheme(dark ? 'light' : 'dark')}>
+        {dark ? <Sun size={15} /> : <Moon size={15} />}{t('common.theme')}
+      </button>
+    </>
+  ) : children
 
   const quickActions: { label: string; to: string; icon: React.ReactNode }[] = [
     { label: t('fin.addTx'), to: '/finance?new=tx', icon: <Wallet size={18} /> },
@@ -89,7 +111,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   ]
 
   return (
-    <div className="min-h-screen bg-bg" dir={dir}>
+    <div className="min-h-[100dvh] bg-bg" dir={dir}>
       {/* sidebar */}
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-[244px] flex-col border-e border-line bg-surface/60 px-3 py-4 backdrop-blur lg:flex">
         <div className="flex items-center gap-2.5 px-2 pb-5">
@@ -116,27 +138,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* mobile header */}
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur safe-top lg:hidden">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <Logo size={32} />
+      <header className="em-mobile-topbar sticky top-0 z-20 mx-auto max-w-[480px] border-b border-line bg-bg/90 backdrop-blur lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <Logo size={34} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-bold leading-tight">
-              {t(greetingKey)}{name ? `, ${name}` : ''}
+              {t('app.name')}
             </p>
-            <p className="truncate text-[12px] muted">{fmtDateFull(today, lang)} · {hijriLabel(today, lang, state.settings.hijriOffset)}</p>
+            <p className="truncate text-[12px] muted">{t(greetingKey)}{name ? `, ${name}` : ''}</p>
           </div>
           <button className="icon-btn relative" onClick={() => setAlertsOpen(true)} aria-label={t('alert.title')}>
             <Bell size={18} />
             {list.length > 0 && <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-danger" />}
           </button>
-          <button className="icon-btn" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={t('common.theme')}>
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
+          <button className="em-language" lang={lang === 'ar' ? 'en' : 'ar'} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>
+            {lang === 'ar' ? 'EN' : 'عربي'}
           </button>
         </div>
       </header>
 
       <main className="lg:ps-[244px]">
-        <div className="mx-auto w-full max-w-[900px] min-w-0 px-4 pb-28 pt-4 sm:px-6 lg:pb-10 lg:pt-7">
+        <div className="mx-auto w-full max-w-[480px] min-w-0 px-[18px] pb-[calc(110px+env(safe-area-inset-bottom,0px))] pt-5 lg:max-w-[900px] lg:px-6 lg:pb-10 lg:pt-7">
           {/* desktop top strip */}
           <div className="mb-4 hidden items-center justify-between gap-4 lg:flex">
             <div className="flex items-center gap-2 text-[12px] muted">
@@ -158,50 +180,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <button className="btn-primary" onClick={() => setQuickOpen(true)}><Plus size={15} />{t('common.add')}</button>
             </div>
           </div>
-          {children}
+          <ReleaseNotice />
+          <div key={route.path} className="em-view">{mobileMain}</div>
         </div>
       </main>
 
-      {/* mobile bottom nav */}
-      <nav className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom lg:hidden">
-        <div className="mx-auto flex max-w-xl items-stretch justify-between gap-1 px-2 pb-2 pt-2">
+      <nav className="fixed inset-x-0 bottom-0 z-30 lg:hidden" aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'}>
+        <div className="em-tabbar mx-auto max-w-[480px]">
           {mobileNav.map(item => (
-            <button key={item.path} onClick={() => navigate(item.path)}
-              className={cx('flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-colors',
-                isActive(item.path) ? 'bg-accentSoft text-accent' : 'text-muted')}>
+            <button key={item.path} type="button" onClick={() => navigate(item.path)} className="em-tab"
+              aria-current={activeTab(item) ? 'page' : undefined}>
               {item.icon}
-              <span className="truncate">{t(item.key)}</span>
+              <span className="truncate max-w-full">{t(item.key)}</span>
             </button>
           ))}
-          <button onClick={() => setMoreOpen(true)} className={cx('flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold',
-            ['/work', '/bills', '/attendance', '/fitness', '/deen', '/goals', '/settings'].some(isActive) ? 'text-accent' : 'text-muted')}>
-            <MoreHorizontal size={18} />
-            <span>{t('nav.more')}</span>
-          </button>
         </div>
-        <button onClick={() => setQuickOpen(true)}
-          className="absolute -top-6 end-4 grid h-12 w-12 place-items-center rounded-2xl bg-accent text-accentInk shadow-lift active:scale-95 transition-transform"
-          aria-label={t('dash.quickAdd')}>
-          <Plus size={22} />
-        </button>
       </nav>
-
-      {/* more sheet */}
-      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title={t('nav.more')}>
-        <div className="grid grid-cols-2 gap-2">
-          {NAV.filter(item => !mobileNav.includes(item)).concat([{ path: '/settings', key: 'nav.settings', icon: <Settings size={18} /> }]).map(item => (
-            <button key={item.path} onClick={() => { setMoreOpen(false); navigate(item.path) }}
-              className="flex items-center gap-2.5 rounded-xl border border-line bg-surface2/50 px-3 py-3 text-[13px] font-medium">
-              <span className="text-accent">{item.icon}</span>{t(item.key)}
-              <ChevronRight size={14} className="ms-auto muted rtl:rotate-180" />
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 flex gap-2">
-          <button className="btn-ghost flex-1" onClick={() => setTheme(dark ? 'light' : 'dark')}>{dark ? <Sun size={15} /> : <Moon size={15} />}{t('common.theme')}</button>
-          <button className="btn-ghost flex-1" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
-        </div>
-      </Modal>
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom,0px))] z-20 mx-auto flex max-w-[480px] justify-end px-[18px] lg:hidden">
+        <button onClick={() => setQuickOpen(true)}
+          className="pointer-events-auto grid h-11 w-11 place-items-center rounded-2xl bg-accent text-accentInk shadow-lift transition-transform active:scale-95"
+          aria-label={t('dash.quickAdd')}><Plus size={21} /></button>
+      </div>
 
       {/* quick add */}
       <Modal open={quickOpen} onClose={() => setQuickOpen(false)} title={t('dash.quickAdd')}>
