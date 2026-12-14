@@ -140,7 +140,7 @@ input[type='number'] { -moz-appearance: textfield; }
   html, body, #root { width: 100%; max-width: 100%; }
   body { font-size: 15px; -webkit-text-size-adjust: 100%; }
   main { min-width: 0; }
-  main > div { width: 100%; max-width: 560px !important; padding-inline: 12px !important; }
+  main > div { width: 100%; max-width: none !important; padding-inline: 16px !important; }
   .dashboard-widgets { grid-template-columns: minmax(0, 1fr) !important; }
   .dashboard-widgets > div { grid-column: 1 / -1 !important; min-width: 0; }
   main [class*="text-[9px]"], main [class*="text-[10"], main [class*="text-[11"] { font-size: 12px; }
