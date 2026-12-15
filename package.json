@@ -9,9 +9,12 @@
     "build": "tsc -b && vite build && node scripts/prepare-release.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b --noEmit",
-    "test:release": "npm run build && node tests/release-worker.cjs"
+    "test:release": "npm run build && node tests/release-worker.cjs",
+    "test:reminders": "node tests/reminders.mjs"
   },
   "dependencies": {
+    "@capacitor/core": "7.6.11",
+    "@capacitor/local-notifications": "7.0.7",
     "@supabase/supabase-js": "2.95.3",
     "lucide-react": "^0.454.0",
     "react": "^18.3.1",

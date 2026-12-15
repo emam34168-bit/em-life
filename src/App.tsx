@@ -17,6 +17,7 @@ import Settings from './pages/Settings'
 import Onboarding from './pages/Onboarding'
 import GymStreak from './pages/GymStreak'
 import DailyTasks from './pages/DailyTasks'
+import { DeviceReminderSync } from './components/DeviceReminders'
 import { ChatTaskInboxProvider } from './components/ChatTaskInbox'
 
 function LegacyTasksRedirect() {
@@ -71,7 +72,7 @@ export default function App() {
   return (
     <AppProvider>
       <RouterProvider>
-        <ChatTaskInboxProvider><Routes /></ChatTaskInboxProvider>
+        <ChatTaskInboxProvider><DeviceReminderSync /><Routes /></ChatTaskInboxProvider>
         <Toaster />
         <ConfirmHost />
       </RouterProvider>

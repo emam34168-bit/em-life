@@ -1,3 +1,5 @@
+import type { ReminderSettings } from './lib/reminderPlan'
+
 export type ID = string
 export type Lang = 'en' | 'ar'
 export type Theme = 'dark' | 'light'
@@ -279,6 +281,7 @@ export interface PrayerSettings {
   salawatInterval: number
 }
 export interface Settings {
+  reminders?: ReminderSettings
   gymStreakDays?: ISODate[]
   chatInboxImported?: string[]
   taskArchiveActionsApplied?: string[]

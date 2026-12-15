@@ -27,8 +27,9 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - run: npm ci
+      - run: npm run test:reminders
       - run: npm run build
-      - run: npm install --no-save --package-lock=false @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
+      - run: npm install --no-save --package-lock=false @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
       - run: npx cap add android
       - name: Override Android back navigation
         run: |

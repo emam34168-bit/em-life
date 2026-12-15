@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, RotateCcw } from 'lucide-react'
 import { useApp, useToday } from '../../store'
+import { useRouter } from '../../router'
 import { ADHKAR_SETS } from '../../data/adhkar'
 import { Card, Chip, Progress, cx } from '../../components/ui'
 import { Ring } from '../../components/charts'
@@ -8,9 +9,14 @@ import { Ring } from '../../components/charts'
 export default function Adhkar() {
   const { state, t, lang, update } = useApp()
   const today = useToday()
+  const { route } = useRouter()
+  const requestedSet = route.params.get('set')
   const [setId, setSetId] = useState(ADHKAR_SETS[0].id)
   const [openIds, setOpenIds] = useState<string[]>([])
   const set = ADHKAR_SETS.find(s => s.id === setId)!
+  useEffect(() => {
+    if (ADHKAR_SETS.some(s => s.id === requestedSet)) { setSetId(requestedSet!); setOpenIds([]) }
+  }, [requestedSet])
   const log = state.adhkarLog[today] || {}
 
   const doneCount = useMemo(() => set.items.filter(i => (log[i.id] || 0) >= i.count).length, [set, log])

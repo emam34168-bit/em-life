@@ -9,6 +9,7 @@ import { METHODS } from '../lib/prayer'
 import { defaultState } from '../store'
 import { Card, Chip, Field, Input, PageHead, SectionHead, Select, Toggle, cx } from '../components/ui'
 import { todayISO } from '../lib/dates'
+import { DeviceReminderSettings } from '../components/DeviceReminders'
 import { ChatTaskInboxSettings } from '../components/ChatTaskInbox'
 
 export default function Settings() {
@@ -62,6 +63,7 @@ export default function Settings() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChatTaskInboxSettings />
+        <DeviceReminderSettings />
         <Card className="p-5">
           <SectionHead title={t('settings.profile')} />
           <Field label={t('common.name')}>
