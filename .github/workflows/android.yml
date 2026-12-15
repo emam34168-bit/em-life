@@ -67,15 +67,11 @@ jobs:
           if changes != 1:
               raise SystemExit('Could not set the distinct preview application ID')
           gradle.write_text(content)
-          strings = Path('android/app/src/main/res/values/strings.xml')
-          content = strings.read_text().replace('>EM Life</string>', '>EM Life Notifications</string>')
-          if '>EM Life Notifications</string>' not in content:
-              raise SystemExit('Could not set the preview app name')
-          strings.write_text(content)
           PY
           (cd android && bash gradlew assembleDebug)
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.emam.emlife.notifications'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -Fx "application-label:'EM Life'"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | grep -F "android.permission.POST_NOTIFICATIONS"
           cp "$APK" em-life-notifications-preview.apk
       - uses: actions/upload-artifact@v4
